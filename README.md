@@ -29,11 +29,11 @@ Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termu
 
 ### Login dashboard
 
-Dashboard meminta username dan password dari environment. Setiap mulai Termux, atur kredensial terlebih dahulu (password minimal 12 karakter), lalu start:
+Dashboard meminta username dan password dari environment. Setiap mulai Termux, atur kredensial terlebih dahulu (password minimal 8 karakter), lalu start:
 
 ```bash
 export DASHBOARD_USER='admin'
-read -s -p 'Password dashboard (min. 12 karakter): ' DASHBOARD_PASSWORD; echo
+read -s -p 'Password dashboard (min. 8 karakter): ' DASHBOARD_PASSWORD; echo
 export DASHBOARD_PASSWORD
 npm start
 ```

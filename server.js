@@ -14,8 +14,8 @@ const password = process.env.DASHBOARD_PASSWORD;
 const sessions = new Map();
 const MAX_UPLOAD = 25 * 1024 * 1024;
 
-if (!username || !password || password.length < 12) {
-  console.error("Set DASHBOARD_USER and DASHBOARD_PASSWORD (at least 12 characters) before starting.");
+if (!username || !password || password.length < 8) {
+  console.error("Set DASHBOARD_USER and DASHBOARD_PASSWORD (at least 8 characters) before starting.");
   process.exit(1);
 }
 
