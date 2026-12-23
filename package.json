@@ -1,0 +1,13 @@
+{
+  "name": "android-mini-vps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight VPS-style dashboard for Node.js running on Android Termux",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

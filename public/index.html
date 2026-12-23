@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Mini VPS Console</title>
+<style>
+:root{--bg:#0e151c;--panel:#17232d;--panel2:#1d2b36;--line:#2a3b48;--text:#e6edf3;--muted:#91a3b1;--green:#36c98f;--blue:#55a8ff;--amber:#e9b45b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#111b23}
+.brand{font-weight:750;letter-spacing:.3px}.brand span{color:var(--green)}.status{color:var(--green);font-size:12px}
+.wrap{max-width:1120px;margin:28px auto;padding:0 18px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:12px}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.2px}.heading h1{font-size:25px;margin:4px 0 0}.sub{color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:17px;min-width:0}.label{color:var(--muted);font-size:12px}.value{font-size:23px;font-weight:700;margin:7px 0 2px}.hint{color:var(--muted);font-size:11px}.bar{height:7px;background:#263744;border-radius:20px;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .4s}.section{margin-top:19px}.section-title{font-size:14px;font-weight:700;margin:0 0 11px}.details{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:first-child{color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.footer{color:var(--muted);font-size:11px;text-align:center;margin:24px 0}.refresh{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer}.refresh:hover{border-color:var(--green)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.details{grid-template-columns:1fr}.heading h1{font-size:21px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.value{font-size:19px}.wrap{padding:0 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">MINI<span>VPS</span> <span style="color:#91a3b1;font-weight:400">/ CONSOLE</span></div><div class="status">● <span id="connection">CONNECTING</span></div></header>
+<main class="wrap">
+  <div class="heading"><div><div class="eyebrow">Server overview</div><h1>Android VPS Dashboard</h1><div class="sub">Lightweight server monitor · Termux / Node.js</div></div><button class="refresh" onclick="loadStats()">↻ Refresh</button></div>
+  <section class="grid">
+    <article class="card"><div class="label">SERVER UPTIME</div><div class="value" id="uptime">--</div><div class="hint">Node.js process</div></article>
+    <article class="card"><div class="label">MEMORY USED</div><div class="value" id="memory">--</div><div class="hint" id="memoryHint">System memory</div><div class="bar"><div class="fill" id="memoryBar"></div></div></article>
+    <article class="card"><div class="label">CPU LOAD</div><div class="value" id="cpu">--</div><div class="hint" id="cpuHint">Sampled system load</div><div class="bar"><div class="fill" id="cpuBar"></div></div></article>
+    <article class="card"><div class="label">STORAGE USED</div><div class="value" id="storage">--</div><div class="hint" id="storageHint">Current filesystem</div><div class="bar"><div class="fill" id="storageBar"></div></div></article>
+  </section>
+  <section class="section card">
+    <h2 class="section-title">System information</h2>
+    <div class="details">
+      <div><div class="row"><span>Hostname</span><b id="hostname">--</b></div><div class="row"><span>Platform</span><b id="platform">--</b></div><div class="row"><span>Node version</span><b id="node">--</b></div></div>
+      <div><div class="row"><span>CPU model</span><b id="cpuModel">--</b></div><div class="row"><span>CPU cores</span><b id="cores">--</b></div><div class="row"><span>Process RAM</span><b id="processRam">--</b></div></div>
+    </div>
+  </section>
+  <div class="footer">MINIVPS v1.0 · Auto refresh every 5 seconds · <span id="updated">Waiting for data</span></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmtBytes=n=>{if(n==null)return "N/A";const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return `${n.toFixed(i?1:0)} ${u[i]}`};
+const fmtTime=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;return `${d}d ${h}h ${m}m ${sec}s`};
+function setBar(id,p){$(id).style.width=Math.max(0,Math.min(100,p||0))+"%"}
+async function loadStats(){
+ try{
+  const r=await fetch("/api/stats",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const s=await r.json();
+  $("connection").textContent="ONLINE";$("uptime").textContent=fmtTime(s.uptime);
+  $("memory").textContent=fmtBytes(s.memory.used);$("memoryHint").textContent=`${s.memory.percent}% of ${fmtBytes(s.memory.total)}`;setBar("memoryBar",s.memory.percent);
+  $("cpu").textContent=s.cpu.load+"%";$("cpuHint").textContent=`${s.cpu.cores} logical cores`;setBar("cpuBar",s.cpu.load);
+  $("hostname").textContent=s.hostname;$("platform").textContent=s.platform;$("node").textContent=s.node;
+  $("cpuModel").textContent=s.cpu.model;$("cores").textContent=s.cpu.cores;$("processRam").textContent=fmtBytes(s.processMemory.rss);
+  if(s.storage){const p=s.storage.total?Math.round(s.storage.used/s.storage.total*100):0;$("storage").textContent=fmtBytes(s.storage.used);$("storageHint").textContent=`${p}% of ${fmtBytes(s.storage.total)}`;setBar("storageBar",p)}else{$("storage").textContent="N/A";$("storageHint").textContent="Not available on this device"}
+  $("updated").textContent="Updated "+new Date(s.time).toLocaleTimeString();
+ }catch(e){$("connection").textContent="OFFLINE";$("updated").textContent=e.message}
+}
+loadStats();setInterval(loadStats,5000);
+</script>
+</body>
+</html>
