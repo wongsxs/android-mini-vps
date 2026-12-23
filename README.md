@@ -29,15 +29,13 @@ Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termu
 
 ### Login dashboard
 
-Dashboard meminta PIN numerik 5 digit dari environment. PIN pendek lebih mudah ditebak daripada password panjang, jadi batasi akses publik dan jangan bagikan URL tunnel sembarangan. Atur PIN saat menjalankan server:
+PIN login sekarang opsional. Untuk menjalankan tanpa login:
 
 ```bash
-read -r -s -p 'Buat PIN dashboard (5 digit): ' DASHBOARD_PIN; printf '\n'
-export DASHBOARD_PIN
 npm start
 ```
 
-PIN tidak ditampilkan saat diketik. Cookie sesi berlaku hingga 12 jam; logout akan menghapus sesi browser. Login dibatasi lima kegagalan per alamat klien dalam jangka 15 menit.
+Tanpa PIN, dashboard dan fitur upload dapat diakses siapa pun yang mencapai server. Jangan gunakan Cloudflare Tunnel atau membagikan akses publik dalam mode ini. Jika ingin mengaktifkan login, set `DASHBOARD_PIN` ke tepat 5 angka sebelum menjalankan `npm start`; login dibatasi lima kegagalan per alamat klien dalam jangka 15 menit.
 
 ### Upload website statis
 

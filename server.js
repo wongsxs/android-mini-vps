@@ -14,10 +14,7 @@ const sessions = new Map();
 const loginAttempts = new Map();
 const MAX_UPLOAD = 25 * 1024 * 1024;
 
-if (!/^\d{5}$/.test(pin || "")) {
-  console.error("Set DASHBOARD_PIN to exactly 5 digits before starting.");
-  process.exit(1);
-}
+const authEnabled = /^\d{5}$/.test(pin || "");
 
 function send(res, status, body, type = "text/plain; charset=utf-8", headers = {}) {
   res.writeHead(status, { "Content-Type": type, "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", ...headers });
@@ -121,6 +118,7 @@ function stats() {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    if (!authEnabled && (url.pathname === "/login" || url.pathname === "/logout")) return res.writeHead(303, { Location: "/" }).end();
     if (url.pathname === "/login" && req.method === "POST") {
       const client = req.socket.remoteAddress || "unknown";
       const attempts = loginAttempts.get(client) || { count: 0, reset: Date.now() + 15 * 60 * 1000 };
@@ -142,7 +140,7 @@ const server = http.createServer(async (req, res) => {
       if (token) sessions.delete(token);
       return send(res, 200, "OK", "text/plain; charset=utf-8", { "Set-Cookie": "sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
     }
-    const session = getSession(req);
+    const session = !authEnabled || getSession(req);
     if (url.pathname === "/login" && req.method === "GET") {
       if (session) return res.writeHead(303, { Location: "/" }).end();
       const loginFile = path.join(__dirname, "public", "login.html");
