@@ -5,36 +5,54 @@ Dashboard VPS-style ringan untuk Node.js di Android melalui Termux. UI klasik ge
 ## Fitur
 - Status proses Node.js dan uptime
 - Penggunaan RAM sistem dan RAM proses Node.js
-- Perkiraan CPU load sistem
-- Penggunaan filesystem tempat project berjalan
-- Auto-refresh dashboard setiap 5 detik
-- Tanpa dependency npm eksternal
+# Android Mini VPS
 
-## Kebutuhan
-- Android dengan Termux
-- Node.js 18+
-- Jaringan Wi-Fi untuk akses dari perangkat lain
+Dashboard ringan bergaya VPS untuk memantau Node.js yang berjalan di Android melalui Termux. Menampilkan status proses, uptime, memori, estimasi CPU, dan storage.
 
-## Instalasi di Termux
+## Persyaratan
 
-```bash
-pkg update -y
-pkg install nodejs-lts git
-```
+- Android dengan Termux terbaru (disarankan dari F-Droid atau GitHub resmi Termux).
+- Node.js 18 atau lebih baru.
+- Koneksi internet untuk clone repository atau memakai Cloudflare Tunnel.
 
-Clone project:
+## Instalasi dan menjalankan di Termux
 
 ```bash
-git clone https://github.com/USERNAME/android-mini-vps.git
+pkg update -y && pkg upgrade -y
+pkg install -y git nodejs-lts
+git clone https://github.com/wongsxs/android-mini-vps.git
 cd android-mini-vps
 npm start
 ```
 
-Buka di HP yang sama: `http://127.0.0.1:3000`
+Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termux yang menjalankan server tetap aktif. Tekan `Ctrl+C` untuk menghentikannya.
 
-Untuk akses dari laptop pada Wi-Fi yang sama, cari IP lokal HP (misalnya lewat `ip addr`) lalu buka `http://IP-HP:3000`.
+Alternatif: unduh repository sebagai ZIP dari GitHub, ekstrak, lalu jalankan `npm start` dari folder project.
 
-## Menjalankan dengan PM2
+## Publikasi sementara dengan Cloudflare Quick Tunnel
+
+Quick Tunnel meneruskan koneksi publik HTTPS ke server lokal tanpa membuka port router. Server Node.js harus sudah berjalan pada port 3000.
+
+1. Buka sesi Termux kedua; jangan hentikan sesi yang menjalankan `npm start`.
+2. Pasang `cloudflared` jika tersedia untuk instalasi Termux Anda:
+
+	```bash
+	pkg install cloudflared
+	```
+
+3. Jalankan tunnel:
+
+	```bash
+	cloudflared tunnel --url http://127.0.0.1:3000
+	```
+
+4. Buka URL `https://....trycloudflare.com` yang ditampilkan. Biarkan sesi tunnel tetap aktif. Tekan `Ctrl+C` untuk menutupnya.
+
+Quick Tunnel tidak memerlukan domain, tetapi URL-nya sementara dan biasanya berubah saat tunnel dibuat ulang. Untuk URL tetap dan penggunaan lebih permanen, siapkan named tunnel melalui akun Cloudflare dan domain yang dikelola Cloudflare; langkah tersebut memerlukan konfigurasi tambahan.
+
+Jika `pkg install cloudflared` tidak menemukan paket, ketersediaan dapat berbeda menurut repository/arsitektur Termux. Periksa dokumentasi Cloudflare dan Termux untuk metode pemasangan yang sesuai perangkat; jangan memasang binary dari sumber yang tidak dipercaya.
+
+## Menjalankan dengan PM2 (opsional)
 
 ```bash
 npm install -g pm2
@@ -44,24 +62,28 @@ pm2 logs android-mini-vps
 pm2 save
 ```
 
-PM2 membantu mengelola proses Node.js, tetapi tidak menjamin Android tidak menghentikan proses. Atur battery usage Termux ke Unrestricted/No restrictions jika tersedia, cegah perangkat terlalu panas, dan pahami bahwa Android tetap dapat membatasi proses latar belakang.
+PM2 mengelola proses Node.js, tetapi tidak mencegah Android menghentikan proses latar belakang. Jika tersedia, atur penggunaan baterai Termux ke *Unrestricted* dan cegah perangkat terlalu panas. Cloudflare Tunnel juga harus berjalan agar URL publik tetap tersedia; kelola tunnel sebagai proses terpisah.
 
-## Catatan keamanan
-- Dashboard versi awal ini **belum memiliki login/password**.
-- Default bind `0.0.0.0` agar bisa dibuka dari perangkat lain di jaringan lokal.
-- Gunakan hanya di jaringan tepercaya. Jangan expose port 3000 langsung ke internet.
-- Jangan memasukkan data rahasia ke dashboard.
-- Untuk akses internet jarak jauh, tambahkan autentikasi dan lapisan keamanan terlebih dahulu.
+## Keamanan
 
-## Catatan metrik
-CPU load adalah estimasi berbasis snapshot `os.cpus()` saat request; bukan pengukuran benchmark presisi. Storage menunjukkan filesystem tempat folder project berada. Ketersediaan metrik dapat berbeda antarversi Android/Termux.
+- Dashboard ini **tidak memiliki login atau password**. Siapa pun yang memiliki URL publik dapat melihat informasi yang ditampilkan, termasuk metrik perangkat dan hostname.
+- Quick Tunnel membuat layanan dapat diakses dari internet. Gunakan hanya bila memahami risikonya dan hentikan tunnel saat tidak diperlukan.
+- Jangan tampilkan atau masukkan data rahasia. Jangan gunakan dashboard ini untuk mengelola informasi sensitif.
+- Jangan mengekspos port 3000 langsung ke internet. Untuk akses publik yang lebih aman, tambahkan autentikasi dan kontrol akses (misalnya Cloudflare Access) sebelum membagikan layanan.
 
-## Struktur
+## Catatan metrik dan troubleshooting
+
+- CPU merupakan estimasi berdasarkan snapshot `os.cpus()`, bukan pengukuran benchmark presisi.
+- Storage menunjukkan filesystem tempat folder project berada. Metrik yang tersedia bisa berbeda antarperangkat dan versi Android/Termux.
+- Jika halaman tidak terbuka, pastikan server masih berjalan dan coba <http://127.0.0.1:3000> terlebih dahulu.
+- Jika tunnel tidak dapat tersambung, pastikan server aktif di port 3000, lalu jalankan kembali perintah tunnel pada sesi kedua.
+- Untuk menghentikan PM2: `pm2 stop android-mini-vps`.
+
+## Struktur project
 
 ```text
 android-mini-vps/
-├── public/
-│   └── index.html
+├── public/index.html
 ├── server.js
 ├── package.json
 ├── ecosystem.config.cjs
