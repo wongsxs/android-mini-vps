@@ -27,6 +27,23 @@ npm start
 
 Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termux yang menjalankan server tetap aktif. Tekan `Ctrl+C` untuk menghentikannya.
 
+### Login dashboard
+
+Dashboard meminta username dan password dari environment. Setiap mulai Termux, atur kredensial terlebih dahulu (password minimal 12 karakter), lalu start:
+
+```bash
+export DASHBOARD_USER='admin'
+read -s -p 'Password dashboard (min. 12 karakter): ' DASHBOARD_PASSWORD; echo
+export DASHBOARD_PASSWORD
+npm start
+```
+
+Jangan commit atau membagikan password. Cookie sesi berlaku hingga 12 jam; logout akan menghapus sesi browser.
+
+### Upload website statis
+
+Login ke dashboard, isi nama website, lalu unggah ZIP maksimal 25 MB. ZIP harus memiliki `index.html` di root atau di dalam satu folder tingkat atas. File ditayangkan di `/sites/NAMA/`. Hanya website statis yang didukung; file Node.js tidak dijalankan. ZIP yang diunggah menggantikan website dengan nama yang sama.
+
 Alternatif: unduh repository sebagai ZIP dari GitHub, ekstrak, lalu jalankan `npm start` dari folder project.
 
 ## Publikasi sementara dengan Cloudflare Quick Tunnel
@@ -67,6 +84,7 @@ PM2 mengelola proses Node.js, tetapi tidak mencegah Android menghentikan proses 
 ## Keamanan
 
 - Dashboard ini **tidak memiliki login atau password**. Siapa pun yang memiliki URL publik dapat melihat informasi yang ditampilkan, termasuk metrik perangkat dan hostname.
+- Versi sekarang meminta login dashboard. Gunakan password panjang dan unik; layanan tetap terekspos melalui Quick Tunnel dan implementasi ini tidak menggantikan perlindungan produksi.
 - Quick Tunnel membuat layanan dapat diakses dari internet. Gunakan hanya bila memahami risikonya dan hentikan tunnel saat tidak diperlukan.
 - Jangan tampilkan atau masukkan data rahasia. Jangan gunakan dashboard ini untuk mengelola informasi sensitif.
 - Jangan mengekspos port 3000 langsung ke internet. Untuk akses publik yang lebih aman, tambahkan autentikasi dan kontrol akses (misalnya Cloudflare Access) sebelum membagikan layanan.

@@ -27,6 +27,11 @@
     <article class="card"><div class="label">STORAGE USED</div><div class="value" id="storage">--</div><div class="hint" id="storageHint">Current filesystem</div><div class="bar"><div class="fill" id="storageBar"></div></div></article>
   </section>
   <section class="section card">
+    <div class="heading"><div><h2 class="section-title">Website statis</h2><div class="sub">Unggah ZIP maksimal 25 MB dengan index.html.</div></div><button class="refresh" onclick="logout()">Keluar</button></div>
+    <form id="uploadForm" style="display:flex;gap:10px;flex-wrap:wrap"><input id="siteName" placeholder="Nama website" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" required><input id="siteZip" type="file" accept=".zip,application/zip" required><button class="refresh">Upload ZIP</button></form>
+    <div id="uploadMsg" class="hint" aria-live="polite"></div><div id="sites" style="display:grid;gap:8px;margin-top:12px"></div>
+  </section>
+  <section class="section card">
     <h2 class="section-title">System information</h2>
     <div class="details">
       <div><div class="row"><span>Hostname</span><b id="hostname">--</b></div><div class="row"><span>Platform</span><b id="platform">--</b></div><div class="row"><span>Node version</span><b id="node">--</b></div></div>
@@ -53,6 +58,10 @@ async function loadStats(){
  }catch(e){$("connection").textContent="OFFLINE";$("updated").textContent=e.message}
 }
 loadStats();setInterval(loadStats,5000);
+async function loadSites(){const r=await fetch('/api/sites');if(!r.ok)return;const names=await r.json();$('sites').replaceChildren(...names.map(name=>{const row=document.createElement('div'),label=document.createElement('span'),link=document.createElement('a');row.className='site-item';label.textContent=name;link.href='/sites/'+encodeURIComponent(name)+'/';link.textContent='Buka website';link.target='_blank';link.rel='noopener';row.append(label,link);return row}))}
+$('uploadForm').addEventListener('submit',async e=>{e.preventDefault();const file=$('siteZip').files[0];if(!file)return;$('uploadMsg').textContent='Mengunggah…';try{const r=await fetch('/api/sites?name='+encodeURIComponent($('siteName').value),{method:'POST',headers:{'Content-Type':'application/zip'},body:file});$('uploadMsg').textContent=r.ok?'Website berhasil diunggah.':await r.text();if(r.ok){e.target.reset();loadSites()}}catch{$('uploadMsg').textContent='Upload gagal.'}});
+async function logout(){await fetch('/logout',{method:'POST'});location.href='/login'}
+loadSites();
 </script>
 </body>
 </html>
