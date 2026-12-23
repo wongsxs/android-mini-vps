@@ -29,16 +29,15 @@ Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termu
 
 ### Login dashboard
 
-Dashboard meminta username dan password dari environment. Setiap mulai Termux, atur kredensial terlebih dahulu (password minimal 8 karakter), lalu start:
+Dashboard meminta PIN numerik 5 digit dari environment. PIN pendek lebih mudah ditebak daripada password panjang, jadi batasi akses publik dan jangan bagikan URL tunnel sembarangan. Atur PIN saat menjalankan server:
 
 ```bash
-export DASHBOARD_USER='admin'
-read -s -p 'Password dashboard (min. 8 karakter): ' DASHBOARD_PASSWORD; echo
-export DASHBOARD_PASSWORD
+read -r -s -p 'Buat PIN dashboard (5 digit): ' DASHBOARD_PIN; printf '\n'
+export DASHBOARD_PIN
 npm start
 ```
 
-Jangan commit atau membagikan password. Cookie sesi berlaku hingga 12 jam; logout akan menghapus sesi browser.
+PIN tidak ditampilkan saat diketik. Cookie sesi berlaku hingga 12 jam; logout akan menghapus sesi browser. Login dibatasi lima kegagalan per alamat klien dalam jangka 15 menit.
 
 ### Upload website statis
 

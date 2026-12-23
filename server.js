@@ -9,13 +9,13 @@ const HOST = process.env.HOST || "0.0.0.0";
 const startedAt = Date.now();
 const indexFile = path.join(__dirname, "public", "index.html");
 const sitesDir = path.join(__dirname, "sites");
-const username = process.env.DASHBOARD_USER;
-const password = process.env.DASHBOARD_PASSWORD;
+const pin = process.env.DASHBOARD_PIN;
 const sessions = new Map();
+const loginAttempts = new Map();
 const MAX_UPLOAD = 25 * 1024 * 1024;
 
-if (!username || !password || password.length < 8) {
-  console.error("Set DASHBOARD_USER and DASHBOARD_PASSWORD (at least 8 characters) before starting.");
+if (!/^\d{5}$/.test(pin || "")) {
+  console.error("Set DASHBOARD_PIN to exactly 5 digits before starting.");
   process.exit(1);
 }
 
@@ -122,10 +122,17 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (url.pathname === "/login" && req.method === "POST") {
+      const client = req.socket.remoteAddress || "unknown";
+      const attempts = loginAttempts.get(client) || { count: 0, reset: Date.now() + 15 * 60 * 1000 };
+      if (attempts.reset < Date.now()) { attempts.count = 0; attempts.reset = Date.now() + 15 * 60 * 1000; }
+      if (attempts.count >= 5) return send(res, 429, "Terlalu banyak percobaan. Coba lagi dalam 15 menit.");
       const body = new URLSearchParams((await readBody(req)).toString());
-      const suppliedUser = body.get("username") || "", suppliedPass = body.get("password") || "";
-      const equal = (a, b) => { const aa = Buffer.from(a), bb = Buffer.from(b); return aa.length === bb.length && crypto.timingSafeEqual(aa, bb); };
-      if (!equal(suppliedUser, username) || !equal(suppliedPass, password)) return send(res, 401, "Login salah", "text/plain; charset=utf-8", { "Set-Cookie": "sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
+      const suppliedPin = body.get("pin") || "";
+      if (!/^\d{5}$/.test(suppliedPin) || !crypto.timingSafeEqual(Buffer.from(suppliedPin), Buffer.from(pin))) {
+        attempts.count++; loginAttempts.set(client, attempts);
+        return send(res, 401, "PIN salah", "text/plain; charset=utf-8", { "Set-Cookie": "sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
+      }
+      loginAttempts.delete(client);
       const token = crypto.randomBytes(32).toString("hex");
       sessions.set(token, { expires: Date.now() + 12 * 60 * 60 * 1000 });
       return send(res, 200, "OK", "text/plain; charset=utf-8", { "Set-Cookie": `sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200` });
