@@ -92,6 +92,17 @@ function getCpuLoad() {
   return total ? Math.round((1 - idle / total) * 100) : 0;
 }
 
+function getLanIps() {
+  const nets = os.networkInterfaces() || {};
+  const ips = [];
+  for (const list of Object.values(nets)) {
+    for (const item of list || []) {
+      if (item.family === "IPv4" && !item.internal) ips.push(item.address);
+    }
+  }
+  return ips;
+}
+
 function stats() {
   const totalMem = os.totalmem();
   const freeMem = os.freemem();
@@ -100,6 +111,8 @@ function stats() {
     hostname: os.hostname(),
     platform: `${os.platform()} ${os.arch()}`,
     node: process.version,
+    authEnabled,
+    lanIps: getLanIps(),
     uptime: Math.floor(process.uptime()),
     hostUptime: Math.floor(os.uptime()),
     memory: {
@@ -149,8 +162,31 @@ const server = http.createServer(async (req, res) => {
     if (!session) return res.writeHead(303, { Location: "/login" }).end();
     if (url.pathname === "/api/stats" && req.method === "GET") return send(res, 200, JSON.stringify(stats()), "application/json; charset=utf-8");
     if (url.pathname === "/api/sites" && req.method === "GET") {
-      const names = await fs.promises.readdir(sitesDir).catch(() => []);
-      return send(res, 200, JSON.stringify(names.filter(safeSiteName)), "application/json; charset=utf-8");
+      const names = (await fs.promises.readdir(sitesDir).catch(() => [])).filter(safeSiteName);
+      const list = await Promise.all(names.map(async name => {
+        let files = 0, bytes = 0;
+        const walk = async dir => {
+          const items = await fs.promises.readdir(dir, { withFileTypes: true }).catch(() => []);
+          for (const it of items) {
+            const p = path.join(dir, it.name);
+            if (it.isDirectory()) await walk(p);
+            else if (it.isFile()) {
+              files++;
+              const st = await fs.promises.stat(p).catch(() => null);
+              if (st) bytes += st.size;
+            }
+          }
+        };
+        await walk(path.join(sitesDir, name));
+        return { name, files, bytes };
+      }));
+      return send(res, 200, JSON.stringify(list), "application/json; charset=utf-8");
+    }
+    if (url.pathname === "/api/sites" && req.method === "DELETE") {
+      const name = url.searchParams.get("name");
+      if (!safeSiteName(name)) return send(res, 400, "Nama website tidak valid");
+      await fs.promises.rm(path.join(sitesDir, name), { recursive: true, force: true });
+      return send(res, 200, JSON.stringify({ deleted: name }), "application/json; charset=utf-8");
     }
     if (url.pathname === "/api/sites" && req.method === "POST") {
       const type = req.headers["content-type"] || "";

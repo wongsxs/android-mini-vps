@@ -1,12 +1,14 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/data/data/com.termux/usr/bin/bash
 set -e
-pkg update -y
+pkg update -y && pkg upgrade -y -o Dpkg::Options::="--force-confnew"
 pkg install -y nodejs-lts git
 npm install -g pm2
 echo
-echo "Dependencies installed."
-echo "Next: cd to this project folder, then run:"
+echo "YuuConsole dependencies installed."
+echo "Run locally:"
 echo "  npm start"
-echo "Or use PM2:"
+echo "Run with 5-digit PIN (recommended for Cloudflare Tunnel):"
+echo "  DASHBOARD_PIN=12345 npm start"
+echo "Or keep alive 24/7 with PM2:"
 echo "  pm2 start ecosystem.config.cjs"
 echo "  pm2 save"

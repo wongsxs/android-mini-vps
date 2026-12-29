@@ -1,108 +1,109 @@
-# Android Mini VPS
+# YuuConsole · Android Mini VPS (Dr Wahyu Lab Edition)
 
-Dashboard VPS-style ringan untuk Node.js di Android melalui Termux. UI klasik gelap, terinspirasi panel server game/VPS, bukan salinan panel tertentu.
+Dashboard monitoring server & hosting website statis ringan untuk **Android Termux (Node.js)**. Mengubah HP Android bekas menjadi server mini 24 jam dengan konsumsi listrik rendah, tanpa sewa VPS bulanan.
 
-## Fitur
-- Status proses Node.js dan uptime
-- Penggunaan RAM sistem dan RAM proses Node.js
-# Android Mini VPS
+## Fitur Utama
 
-Dashboard ringan bergaya VPS untuk memantau Node.js yang berjalan di Android melalui Termux. Menampilkan status proses, uptime, memori, estimasi CPU, dan storage.
+- **Telemetry Real-Time (Polling 5 Detik):** Memantau Uptime proses Node.js, Uptime OS, Memory, CPU Load, Storage, LAN IP, dan versi Node.js.
+- **Grafik Tren 2 Menit (Sparkline):** Grafik garis langsung pada kartu Memory & CPU dari 24 sampel terakhir, lengkap dengan indikator beban (Emerald `< 75%`, Amber `75–89%`, Merah `>= 90%`) dan tombol **Jeda Live / Refresh**.
+- **Deploy Website Statis (ZIP):** Unggah atau *drag-and-drop* arsip `.zip` (maksimal 25 MB, berisi `index.html`), langsung online di `/sites/<nama>/` lengkap dengan hitungan file, **Salin URL**, dan tombol **Hapus**.
+- **Keamanan PIN 5 Digit (Opsional):** Aktifkan `DASHBOARD_PIN` sebelum menjalankan server bila ingin mengekspos dashboard ke internet lewat Cloudflare Tunnel.
 
-## Persyaratan
+## Persyaratan di Android
 
-- Android dengan Termux terbaru (disarankan dari F-Droid atau GitHub resmi Termux).
-- Node.js 18 atau lebih baru.
-- Koneksi internet untuk clone repository atau memakai Cloudflare Tunnel.
+- **Termux versi terbaru dari [F-Droid](https://f-droid.org/packages/com.termux/)** *(jangan pakai versi Play Store karena sudah tidak diperbarui).*
+- Koneksi internet untuk mengunduh paket Node.js, Git, dan Cloudflare Tunnel.
 
-## Instalasi dan menjalankan di Termux
+---
+
+## Tutorial Lengkap Menjalankan di Termux (Terbaru)
+
+### Langkah 1: Install Node.js & Git di Termux
+
+Buka aplikasi Termux dari F-Droid, lalu jalankan perintah ini satu per satu (atau sekaligus):
 
 ```bash
-pkg update -y && pkg upgrade -y
+pkg update -y && pkg upgrade -y -o Dpkg::Options::="--force-confnew"
 pkg install -y git nodejs-lts
+```
+
+### Langkah 2: Clone Repo Terbaru & Jalankan YuuConsole
+
+```bash
 git clone https://github.com/wongsxs/android-mini-vps.git
 cd android-mini-vps
 npm start
 ```
 
-Buka browser di perangkat yang sama: <http://127.0.0.1:3000>. Biarkan sesi Termux yang menjalankan server tetap aktif. Tekan `Ctrl+C` untuk menghentikannya.
-
-### Login dashboard
-
-PIN login sekarang opsional. Untuk menjalankan tanpa login:
+Atau jika ingin menjalankan sambil langsung mengaktifkan **PIN login 5 digit** (wajib jika akan di-online-kan lewat Cloudflare Tunnel):
 
 ```bash
-npm start
+DASHBOARD_PIN=12345 npm start
 ```
+*(Ganti `12345` dengan PIN 5 angka pilihanmu.)*
 
-Tanpa PIN, dashboard dan fitur upload dapat diakses siapa pun yang mencapai server. Jangan gunakan Cloudflare Tunnel atau membagikan akses publik dalam mode ini. Jika ingin mengaktifkan login, set `DASHBOARD_PIN` ke tepat 5 angka sebelum menjalankan `npm start`; login dibatasi lima kegagalan per alamat klien dalam jangka 15 menit.
+### Langkah 3: Buka Dashboard
 
-### Upload website statis
+- **Di HP yang sama:** buka browser ke <http://127.0.0.1:3000>
+- **Di laptop/HP lain dalam satu Wi-Fi:** lihat bagian **`LAN:`** di Host Strip paling atas pada YuuConsole (misal `http://192.168.1.15:3000`).
 
-Login ke dashboard, isi nama website, lalu unggah ZIP maksimal 25 MB. ZIP harus memiliki `index.html` di root atau di dalam satu folder tingkat atas. File ditayangkan di `/sites/NAMA/`. Hanya website statis yang didukung; file Node.js tidak dijalankan. ZIP yang diunggah menggantikan website dengan nama yang sama.
+---
 
-Alternatif: unduh repository sebagai ZIP dari GitHub, ekstrak, lalu jalankan `npm start` dari folder project.
+## Agar Tetap Hidup 24 Jam di Background (PM2 + Anti Kill Android)
 
-## Publikasi sementara dengan Cloudflare Quick Tunnel
+Supaya server tidak mati saat layar HP dikunci atau aplikasi Termux tertutup:
 
-Quick Tunnel meneruskan koneksi publik HTTPS ke server lokal tanpa membuka port router. Server Node.js harus sudah berjalan pada port 3000.
+1. **Install & jalankan lewat PM2:**
+   ```bash
+   npm install -g pm2
+   pm2 start ecosystem.config.cjs
+   pm2 save
+   ```
+   *(Jika ingin pakai PIN bersama PM2: `DASHBOARD_PIN=12345 pm2 start ecosystem.config.cjs --update-env`)*
+2. **Aktifkan Wake Lock di Termux:** tarik panel notifikasi Android → di notifikasi Termux klik **`Acquire wakelock`** (atau jalankan `termux-wake-lock` sekali).
+3. **Matikan Pembatasan Baterai Android:** buka **Settings → Apps → Termux → Battery → Unrestricted / Don't optimize**.
+4. **Cek status & hentikan kapan saja:**
+   ```bash
+   pm2 status
+   pm2 logs android-mini-vps
+   pm2 stop android-mini-vps
+   ```
 
-1. Buka sesi Termux kedua; jangan hentikan sesi yang menjalankan `npm start`.
-2. Pasang `cloudflared` jika tersedia untuk instalasi Termux Anda:
+---
 
-	```bash
-	pkg install cloudflared
-	```
+## Online-kan ke Internet Gratis (Cloudflare Quick Tunnel HTTPS)
 
-3. Jalankan tunnel:
+Untuk mengakses dashboard atau website statis `/sites/<nama>/` dari luar jaringan rumah tanpa setting router:
 
-	```bash
-	cloudflared tunnel --url http://127.0.0.1:3000
-	```
+1. **Pastikan `DASHBOARD_PIN` sudah aktif** sebelum membuka akses publik.
+2. Buka tab sesi Termux baru (geser dari tepi kiri layar → **New session**), lalu install & jalankan `cloudflared`:
+   ```bash
+   pkg install -y cloudflared
+   cloudflared tunnel --url http://127.0.0.1:3000
+   ```
+3. Salin link **`https://....trycloudflare.com`** yang muncul di terminal dan buka dari browser mana saja.
+   *(Quick Tunnel bersifat sementara. Untuk domain permanen seperti `.my.id` atau `.com`, gunakan Named Tunnel dari dashboard Cloudflare Zero Trust).*
 
-4. Buka URL `https://....trycloudflare.com` yang ditampilkan. Biarkan sesi tunnel tetap aktif. Tekan `Ctrl+C` untuk menutupnya.
+---
 
-Quick Tunnel tidak memerlukan domain, tetapi URL-nya sementara dan biasanya berubah saat tunnel dibuat ulang. Untuk URL tetap dan penggunaan lebih permanen, siapkan named tunnel melalui akun Cloudflare dan domain yang dikelola Cloudflare; langkah tersebut memerlukan konfigurasi tambahan.
+## Keamanan & Catatan Penggunaan
 
-Jika `pkg install cloudflared` tidak menemukan paket, ketersediaan dapat berbeda menurut repository/arsitektur Termux. Periksa dokumentasi Cloudflare dan Termux untuk metode pemasangan yang sesuai perangkat; jangan memasang binary dari sumber yang tidak dipercaya.
+- **Mode Tanpa PIN (`npm start`):** Aman hanya untuk pemakaian lokal di HP/Wi-Fi rumah sendiri. Jangan bagikan URL tunnel publik tanpa menyalakan `DASHBOARD_PIN`.
+- **Mode Dengan PIN (`DASHBOARD_PIN=xxxxx`):** Melindungi akses dashboard dan API upload/hapus website; login dibatasi maksimal 5 kali percobaan gagal tiap 15 menit per IP.
+- **Website Statis Saja:** Fitur upload ZIP hanya menayangkan file HTML/CSS/JS/gambar statis di `/sites/<nama>/` dengan header CSP *sandbox* untuk mencegah penyalahgunaan di origin dashboard.
+- **Catatan Metrik:** Nilai CPU load di Termux bergantung pada izin kernel Android dan `os.cpus()`, dan kapasitas storage membaca filesystem tempat folder proyek berada.
 
-## Menjalankan dengan PM2 (opsional)
-
-```bash
-npm install -g pm2
-pm2 start ecosystem.config.cjs
-pm2 status
-pm2 logs android-mini-vps
-pm2 save
-```
-
-PM2 mengelola proses Node.js, tetapi tidak mencegah Android menghentikan proses latar belakang. Jika tersedia, atur penggunaan baterai Termux ke *Unrestricted* dan cegah perangkat terlalu panas. Cloudflare Tunnel juga harus berjalan agar URL publik tetap tersedia; kelola tunnel sebagai proses terpisah.
-
-## Keamanan
-
-- Dashboard ini **tidak memiliki login atau password**. Siapa pun yang memiliki URL publik dapat melihat informasi yang ditampilkan, termasuk metrik perangkat dan hostname.
-- Versi sekarang meminta login dashboard. Gunakan password panjang dan unik; layanan tetap terekspos melalui Quick Tunnel dan implementasi ini tidak menggantikan perlindungan produksi.
-- Quick Tunnel membuat layanan dapat diakses dari internet. Gunakan hanya bila memahami risikonya dan hentikan tunnel saat tidak diperlukan.
-- Jangan tampilkan atau masukkan data rahasia. Jangan gunakan dashboard ini untuk mengelola informasi sensitif.
-- Jangan mengekspos port 3000 langsung ke internet. Untuk akses publik yang lebih aman, tambahkan autentikasi dan kontrol akses (misalnya Cloudflare Access) sebelum membagikan layanan.
-
-## Catatan metrik dan troubleshooting
-
-- CPU merupakan estimasi berdasarkan snapshot `os.cpus()`, bukan pengukuran benchmark presisi.
-- Storage menunjukkan filesystem tempat folder project berada. Metrik yang tersedia bisa berbeda antarperangkat dan versi Android/Termux.
-- Jika halaman tidak terbuka, pastikan server masih berjalan dan coba <http://127.0.0.1:3000> terlebih dahulu.
-- Jika tunnel tidak dapat tersambung, pastikan server aktif di port 3000, lalu jalankan kembali perintah tunnel pada sesi kedua.
-- Untuk menghentikan PM2: `pm2 stop android-mini-vps`.
-
-## Struktur project
+## Struktur Project
 
 ```text
 android-mini-vps/
-├── public/index.html
-├── server.js
+├── public/
+│   ├── index.html       # Dashboard YuuConsole (Dr Wahyu Lab Edition)
+│   └── login.html       # Halaman login PIN 5 digit
+├── server.js            # HTTP server & REST API (stats, upload ZIP, delete site)
 ├── package.json
-├── ecosystem.config.cjs
-├── termux-install.sh
+├── ecosystem.config.cjs # Konfigurasi PM2 24 jam
+├── termux-install.sh    # Skrip instalasi dependensi Termux
 ├── .gitignore
 └── README.md
 ```

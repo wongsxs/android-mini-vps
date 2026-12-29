@@ -3,65 +3,980 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820">
-<title>Mini VPS Console</title>
+<meta name="theme-color" content="#060b09">
+<title>YuuConsole · Dr Wahyu Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e151c;--panel:#17232d;--panel2:#1d2b36;--line:#2a3b48;--text:#e6edf3;--muted:#91a3b1;--green:#36c98f;--blue:#55a8ff;--amber:#e9b45b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#111b23}
-.brand{font-weight:750;letter-spacing:.3px}.brand span{color:var(--green)}.status{color:var(--green);font-size:12px}
-.wrap{max-width:1120px;margin:28px auto;padding:0 18px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:12px}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.2px}.heading h1{font-size:25px;margin:4px 0 0}.sub{color:var(--muted);margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:17px;min-width:0}.label{color:var(--muted);font-size:12px}.value{font-size:23px;font-weight:700;margin:7px 0 2px}.hint{color:var(--muted);font-size:11px}.bar{height:7px;background:#263744;border-radius:20px;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .4s}.section{margin-top:19px}.section-title{font-size:14px;font-weight:700;margin:0 0 11px}.details{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:first-child{color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.footer{color:var(--muted);font-size:11px;text-align:center;margin:24px 0}.refresh{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer}.refresh:hover{border-color:var(--green)}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.details{grid-template-columns:1fr}.heading h1{font-size:21px}}
-@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.value{font-size:19px}.wrap{padding:0 12px}}
+:root{
+  color-scheme:dark;
+  --bg:#060b09;
+  --topbar:#09120e;
+  --panel:#0b1511;
+  --panel-elevated:#0f1d17;
+  --panel-alt:#08100d;
+  --input-bg:#070e0b;
+  --line:#1d322a;
+  --border-ui:#607d72;
+  --silver:#94a3b8;
+  --text:#e6f4ee;
+  --muted:#9ab5aa;
+  --emerald:#10b981;
+  --emerald-bright:#34d399;
+  --emerald-ink:#04120c;
+  --amber:#f59e0b;
+  --red:#ff8b8b;
+  --focus:#38bdf8;
+  --font-sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.5 var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+}
+a[href],button,label.file-trigger,input{font:inherit}
+a[href],button,label.file-trigger{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mono{font-family:var(--font-mono)}
+
+.top{
+  min-height:56px;
+  border-top:2px solid var(--emerald);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 24px;
+  background:var(--topbar);
+}
+.brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:30px;
+  height:30px;
+  border-radius:6px;
+  background:var(--panel);
+  border:1px solid var(--border-ui);
+  box-shadow:inset 0 1px 0 rgba(148,163,184,.25);
+  display:grid;
+  place-items:center;
+  color:var(--emerald-bright);
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:12.5px;
+  flex-shrink:0;
+}
+.brand{
+  font-weight:800;
+  letter-spacing:.35px;
+  font-size:14.5px;
+  color:var(--text);
+}
+.brand span{color:var(--emerald-bright)}
+.brand-sub{
+  color:var(--muted);
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:11.5px;
+  letter-spacing:.45px;
+}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pill-info{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.pill-info.is-protected{color:var(--emerald-bright);border-color:#1f4f3d}
+.pill-info.is-open{color:var(--amber);border-color:#4b3818}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.4px;
+  color:var(--emerald-bright);
+  white-space:nowrap;
+}
+.status.is-offline{color:var(--red)}
+.status.is-pending{color:var(--amber)}
+.status.is-paused{color:var(--muted)}
+.status-dot{
+  width:7px;
+  height:7px;
+  border-radius:2px;
+  background:currentColor;
+  flex-shrink:0;
+}
+
+.wrap{max-width:1160px;margin:20px auto;padding:0 20px}
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-bottom:14px;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  color:var(--emerald-bright);
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+}
+.heading h1{font-size:24px;line-height:1.2;margin:3px 0 0;letter-spacing:-.25px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Compact Host Spec Strip (keeps everything visible above fold) */
+.host-strip{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 18px;
+  padding:9px 14px;
+  margin-bottom:14px;
+  border-radius:7px;
+  border:1px solid var(--line);
+  background:var(--panel-alt);
+  font-size:12.5px;
+  color:var(--muted);
+}
+.host-chip{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.host-chip b{
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:12px;
+}
+
+.btn{
+  min-height:40px;
+  padding:0 14px;
+  border-radius:6px;
+  border:1px solid var(--border-ui);
+  background:var(--panel-alt);
+  color:var(--text);
+  font-weight:600;
+  font-size:13px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  transition:border-color .15s,background-color .15s;
+}
+.btn:hover{border-color:var(--emerald-bright);background:#10211a}
+.btn:active{background:#08100d}
+.btn-sm{min-height:36px;padding:0 11px;font-size:12.5px}
+.btn-primary{
+  min-height:44px;
+  padding:0 18px;
+  background:var(--emerald);
+  border-color:var(--emerald);
+  color:var(--emerald-ink);
+  font-weight:800;
+}
+.btn-primary:hover{background:#18cb90;border-color:#18cb90}
+.btn-primary:active{background:#0ca672;border-color:#0ca672}
+.btn-danger{border-color:#693439;color:var(--red)}
+.btn-danger:hover{border-color:var(--red);background:#251114}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(148,163,184,.12);
+  border-radius:8px;
+  padding:15px 16px;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.card-action{
+  background:var(--panel-elevated);
+  border-color:#244035;
+}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.label{
+  color:var(--muted);
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.55px;
+}
+.delta-hint{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.value{
+  font-family:var(--font-mono);
+  font-size:23px;
+  font-weight:700;
+  margin:6px 0 2px;
+  font-variant-numeric:tabular-nums;
+}
+.value.is-warn{color:var(--amber)}
+.value.is-crit{color:var(--red)}
+.hint{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+
+/* Segmented Lab Reactor Gauge Bar */
+.bar{
+  position:relative;
+  height:9px;
+  background:#11231c;
+  border:1px solid var(--line);
+  border-radius:4px;
+  overflow:hidden;
+  margin-top:11px;
+}
+.bar::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 11px,var(--panel) 11px 14px);
+  pointer-events:none;
+}
+.fill{
+  height:100%;
+  width:0;
+  background:var(--emerald);
+  transition:width .35s ease,background-color .25s ease;
+}
+.fill.is-warn{background:var(--amber)}
+.fill.is-crit{background:var(--red)}
+
+/* Real-Time SVG Sparkline Area */
+.spark-wrap{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px solid rgba(29,50,42,.75);
+  min-height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.spark-svg{width:100%;height:28px;display:block;overflow:visible}
+.spark-wait{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+
+/* Balanced Uptime Mini Spec Rows */
+.mini-rows{
+  margin-top:auto;
+  padding-top:10px;
+  border-top:1px solid rgba(29,50,42,.75);
+  display:grid;
+  gap:4px;
+  font-size:12px;
+}
+.mini-row{display:flex;justify-content:space-between;gap:8px}
+.mini-row span{color:var(--muted)}
+.mini-row b{font-family:var(--font-mono);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+
+.section{margin-top:14px}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:13px;
+  flex-wrap:wrap;
+}
+.section-title{font-size:15.5px;font-weight:700;margin:0}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.site-count{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.upload-form{
+  display:grid;
+  grid-template-columns:minmax(200px,1fr) minmax(240px,1.5fr) auto;
+  gap:10px;
+  align-items:end;
+}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field-label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+}
+.input-text{
+  width:100%;
+  min-height:44px;
+  padding:9px 12px;
+  border-radius:6px;
+  border:1px solid var(--border-ui);
+  background:var(--input-bg);
+  color:var(--text);
+}
+.input-text::placeholder{color:var(--muted);opacity:.78}
+.input-text:hover{border-color:var(--silver)}
+
+.file-control{position:relative}
+.file-input-hidden{
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+  pointer-events:none;
+}
+.file-trigger{
+  width:100%;
+  min-height:44px;
+  padding:7px 12px;
+  border-radius:6px;
+  border:1px dashed var(--border-ui);
+  background:var(--input-bg);
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  transition:border-color .15s,background-color .15s;
+}
+.file-trigger:hover,.file-trigger.is-dragover{
+  border-color:var(--emerald-bright);
+  border-style:solid;
+  background:#0d1a15;
+}
+.file-input-hidden:focus-visible + .file-trigger{
+  outline:2px solid var(--focus);
+  outline-offset:2px;
+}
+.file-chip{
+  padding:4px 10px;
+  border-radius:4px;
+  background:#13261f;
+  border:1px solid var(--border-ui);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.file-name{
+  color:var(--muted);
+  font-size:12.5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.file-name.has-file{color:var(--text)}
+
+.status-msg{
+  margin-top:8px;
+  min-height:18px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+.status-msg.is-ok{color:var(--emerald-bright)}
+.status-msg.is-err{color:var(--red)}
+
+.sites-list{display:grid;gap:8px;margin-top:10px}
+.sites-empty{
+  padding:12px 14px;
+  border-radius:6px;
+  border:1px dashed var(--line);
+  background:var(--panel-alt);
+  color:var(--muted);
+  font-size:12.5px;
+}
+.site-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 12px;
+  min-height:50px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--panel-alt);
+  flex-wrap:wrap;
+}
+.site-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.site-name{
+  font-family:var(--font-mono);
+  font-weight:700;
+  color:var(--text);
+  overflow-wrap:anywhere;
+}
+.site-stats{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  color:var(--muted);
+}
+.site-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.site-link{
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:6px;
+  border:1px solid var(--border-ui);
+  color:var(--emerald-bright);
+  text-decoration:none;
+  font-size:12.5px;
+  font-weight:700;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+}
+.site-link:hover{border-color:var(--emerald-bright);background:#10251c}
+
+.footer{
+  color:var(--muted);
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  text-align:center;
+  margin:18px 0 24px;
+  font-variant-numeric:tabular-nums;
+}
+
+@media(max-width:920px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .upload-form{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .top{padding:10px 14px}
+  .brand-sub,.pill-info{display:none}
+  .wrap{padding:0 12px;margin:14px auto}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .value{font-size:20px}
+  .heading h1{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fill,.btn,.file-trigger{transition:none}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">MINI<span>VPS</span> <span style="color:#91a3b1;font-weight:400">/ CONSOLE</span></div><div class="status">● <span id="connection">CONNECTING</span></div></header>
+<header class="top">
+  <div class="brand-wrap">
+    <div class="brand-mark" aria-hidden="true">YC</div>
+    <div class="brand">YUU<span>CONSOLE</span> <span class="brand-sub">/ DR WAHYU LAB</span></div>
+  </div>
+  <div class="top-right">
+    <div class="pill-info" id="authBadge">PIN: MEMERIKSA</div>
+    <div class="status is-pending" id="statusBadge" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="connection">CONNECTING</span>
+    </div>
+    <button type="button" class="btn btn-sm" id="logoutBtn" onclick="logout()" hidden>Keluar</button>
+  </div>
+</header>
+
 <main class="wrap">
-  <div class="heading"><div><div class="eyebrow">Server overview</div><h1>Android VPS Dashboard</h1><div class="sub">Lightweight server monitor · Termux / Node.js</div></div><button class="refresh" onclick="loadStats()">↻ Refresh</button></div>
-  <section class="grid">
-    <article class="card"><div class="label">SERVER UPTIME</div><div class="value" id="uptime">--</div><div class="hint">Node.js process</div></article>
-    <article class="card"><div class="label">MEMORY USED</div><div class="value" id="memory">--</div><div class="hint" id="memoryHint">System memory</div><div class="bar"><div class="fill" id="memoryBar"></div></div></article>
-    <article class="card"><div class="label">CPU LOAD</div><div class="value" id="cpu">--</div><div class="hint" id="cpuHint">Sampled system load</div><div class="bar"><div class="fill" id="cpuBar"></div></div></article>
-    <article class="card"><div class="label">STORAGE USED</div><div class="value" id="storage">--</div><div class="hint" id="storageHint">Current filesystem</div><div class="bar"><div class="fill" id="storageBar"></div></div></article>
+  <div class="heading">
+    <div>
+      <div class="eyebrow">Node host · Telemetry &amp; static deploy</div>
+      <h1>YuuConsole</h1>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="btn btn-sm" id="pollBtn" onclick="togglePolling()" aria-pressed="false">Jeda Live (5s)</button>
+      <button type="button" class="btn btn-sm" id="refreshBtn" onclick="loadStats()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="host-strip" aria-label="Identitas host">
+    <div class="host-chip"><span>Host:</span><b id="hostname">--</b></div>
+    <div class="host-chip"><span>OS:</span><b id="platform">--</b></div>
+    <div class="host-chip"><span>Runtime:</span><b id="node">--</b></div>
+    <div class="host-chip"><span>CPU:</span><b id="cpuModel">--</b></div>
+    <div class="host-chip" id="lanIpChip" hidden><span>LAN:</span><b id="lanIp">--</b></div>
+  </div>
+
+  <section class="grid" aria-label="Metrik server langsung">
+    <article class="card">
+      <div class="card-top">
+        <div class="label">SERVER UPTIME</div>
+        <div class="delta-hint" id="coresHint">--</div>
+      </div>
+      <div class="value" id="uptime">--</div>
+      <div class="hint">Proses Node.js aktif</div>
+      <div class="mini-rows">
+        <div class="mini-row"><span>Uptime OS</span><b id="hostUptime">--</b></div>
+        <div class="mini-row"><span>RAM proses</span><b id="processRam">--</b></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div class="label">MEMORY USED</div>
+        <div class="delta-hint" id="memPct">--</div>
+      </div>
+      <div class="value" id="memory">--</div>
+      <div class="hint" id="memoryHint">Memuat memori sistem...</div>
+      <div class="bar" aria-hidden="true"><div class="fill" id="memoryBar"></div></div>
+      <div class="spark-wrap" id="memSpark"><span class="spark-wait">Tren 2 menit: mengumpulkan sampel...</span></div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div class="label">CPU LOAD</div>
+        <div class="delta-hint" id="cpuPeak">--</div>
+      </div>
+      <div class="value" id="cpu">--</div>
+      <div class="hint" id="cpuHint">Memuat beban CPU...</div>
+      <div class="bar" aria-hidden="true"><div class="fill" id="cpuBar"></div></div>
+      <div class="spark-wrap" id="cpuSpark"><span class="spark-wait">Tren 2 menit: mengumpulkan sampel...</span></div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div class="label">STORAGE USED</div>
+        <div class="delta-hint" id="storagePct">--</div>
+      </div>
+      <div class="value" id="storage">--</div>
+      <div class="hint" id="storageHint">Memuat kapasitas disk...</div>
+      <div class="bar" aria-hidden="true"><div class="fill" id="storageBar"></div></div>
+      <div class="mini-rows">
+        <div class="mini-row"><span>Ruang tersedia</span><b id="storageFree">--</b></div>
+      </div>
+    </article>
   </section>
-  <section class="section card">
-    <div class="heading"><div><h2 class="section-title">Website statis</h2><div class="sub">Unggah ZIP maksimal 25 MB dengan index.html.</div></div><button class="refresh" onclick="logout()">Keluar</button></div>
-    <form id="uploadForm" style="display:flex;gap:10px;flex-wrap:wrap"><input id="siteName" placeholder="Nama website" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" required><input id="siteZip" type="file" accept=".zip,application/zip" required><button class="refresh">Upload ZIP</button></form>
-    <div id="uploadMsg" class="hint" aria-live="polite"></div><div id="sites" style="display:grid;gap:8px;margin-top:12px"></div>
-  </section>
-  <section class="section card">
-    <h2 class="section-title">System information</h2>
-    <div class="details">
-      <div><div class="row"><span>Hostname</span><b id="hostname">--</b></div><div class="row"><span>Platform</span><b id="platform">--</b></div><div class="row"><span>Node version</span><b id="node">--</b></div></div>
-      <div><div class="row"><span>CPU model</span><b id="cpuModel">--</b></div><div class="row"><span>CPU cores</span><b id="cores">--</b></div><div class="row"><span>Process RAM</span><b id="processRam">--</b></div></div>
+
+  <section class="section card card-action" aria-labelledby="sitesHeading">
+    <div class="card-head">
+      <div>
+        <h2 class="section-title" id="sitesHeading">Deploy Website Statis</h2>
+        <div class="sub">Tarik atau pilih file ZIP (maksimal 25 MB) berisi index.html di root atau satu folder teratas.</div>
+      </div>
+      <div class="site-count" id="siteCount">0 situs aktif</div>
+    </div>
+
+    <form id="uploadForm" class="upload-form">
+      <div class="field">
+        <label class="field-label" for="siteName">Nama folder website</label>
+        <input
+          class="input-text"
+          id="siteName"
+          placeholder="contoh: portofolio"
+          pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}"
+          title="Huruf, angka, tanda hubung (-), atau garis bawah (_)"
+          required
+        >
+      </div>
+
+      <div class="field file-control">
+        <label class="field-label" for="siteZip">Paket ZIP website</label>
+        <input class="file-input-hidden" id="siteZip" type="file" accept=".zip,application/zip" required>
+        <label class="file-trigger" id="dropZone" for="siteZip">
+          <span class="file-chip">Pilih ZIP</span>
+          <span class="file-name" id="fileNameLabel">Tarik file .zip ke sini atau klik untuk memilih</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="uploadBtn">Upload ZIP</button>
+    </form>
+
+    <div id="uploadMsg" class="status-msg" aria-live="polite"></div>
+    <div id="sites" class="sites-list" aria-live="polite">
+      <div class="sites-empty">Memuat daftar website...</div>
     </div>
   </section>
-  <div class="footer">MINIVPS v1.0 · Auto refresh every 5 seconds · <span id="updated">Waiting for data</span></div>
+
+  <footer class="footer">YuuConsole · Dr Wahyu Lab · Interval 5s · <span id="updated">Menunggu data...</span></footer>
 </main>
+
 <script>
-const $=id=>document.getElementById(id);
-const fmtBytes=n=>{if(n==null)return "N/A";const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return `${n.toFixed(i?1:0)} ${u[i]}`};
-const fmtTime=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;return `${d}d ${h}h ${m}m ${sec}s`};
-function setBar(id,p){$(id).style.width=Math.max(0,Math.min(100,p||0))+"%"}
-async function loadStats(){
- try{
-  const r=await fetch("/api/stats",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const s=await r.json();
-  $("connection").textContent="ONLINE";$("uptime").textContent=fmtTime(s.uptime);
-  $("memory").textContent=fmtBytes(s.memory.used);$("memoryHint").textContent=`${s.memory.percent}% of ${fmtBytes(s.memory.total)}`;setBar("memoryBar",s.memory.percent);
-  $("cpu").textContent=s.cpu.load+"%";$("cpuHint").textContent=`${s.cpu.cores} logical cores`;setBar("cpuBar",s.cpu.load);
-  $("hostname").textContent=s.hostname;$("platform").textContent=s.platform;$("node").textContent=s.node;
-  $("cpuModel").textContent=s.cpu.model;$("cores").textContent=s.cpu.cores;$("processRam").textContent=fmtBytes(s.processMemory.rss);
-  if(s.storage){const p=s.storage.total?Math.round(s.storage.used/s.storage.total*100):0;$("storage").textContent=fmtBytes(s.storage.used);$("storageHint").textContent=`${p}% of ${fmtBytes(s.storage.total)}`;setBar("storageBar",p)}else{$("storage").textContent="N/A";$("storageHint").textContent="Not available on this device"}
-  $("updated").textContent="Updated "+new Date(s.time).toLocaleTimeString();
- }catch(e){$("connection").textContent="OFFLINE";$("updated").textContent=e.message}
+const $ = id => document.getElementById(id);
+const MAX_ZIP_BYTES = 25 * 1024 * 1024;
+const memHistory = [];
+const cpuHistory = [];
+let pollingActive = true;
+let pollTimer = null;
+
+const fmtBytes = n => {
+  if (n == null) return "N/A";
+  const u = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return `${n.toFixed(i ? 1 : 0)} ${u[i]}`;
+};
+
+const fmtTime = s => {
+  const d = Math.floor(s / 86400),
+    h = Math.floor((s % 86400) / 3600),
+    m = Math.floor((s % 3600) / 60),
+    sec = s % 60;
+  return `${d}d ${h}h ${m}m ${sec}s`;
+};
+
+function setBar(barId, valId, p) {
+  const pct = Math.max(0, Math.min(100, p || 0));
+  const bar = $(barId);
+  const val = $(valId);
+  bar.style.width = pct + "%";
+  const cls = pct >= 90 ? "is-crit" : pct >= 75 ? "is-warn" : "";
+  bar.className = "fill" + (cls ? " " + cls : "");
+  val.className = "value" + (cls ? " " + cls : "");
 }
-loadStats();setInterval(loadStats,5000);
-async function loadSites(){const r=await fetch('/api/sites');if(!r.ok)return;const names=await r.json();$('sites').replaceChildren(...names.map(name=>{const row=document.createElement('div'),label=document.createElement('span'),link=document.createElement('a');row.className='site-item';label.textContent=name;link.href='/sites/'+encodeURIComponent(name)+'/';link.textContent='Buka website';link.target='_blank';link.rel='noopener';row.append(label,link);return row}))}
-$('uploadForm').addEventListener('submit',async e=>{e.preventDefault();const file=$('siteZip').files[0];if(!file)return;$('uploadMsg').textContent='Mengunggah…';try{const r=await fetch('/api/sites?name='+encodeURIComponent($('siteName').value),{method:'POST',headers:{'Content-Type':'application/zip'},body:file});$('uploadMsg').textContent=r.ok?'Website berhasil diunggah.':await r.text();if(r.ok){e.target.reset();loadSites()}}catch{$('uploadMsg').textContent='Upload gagal.'}});
-async function logout(){await fetch('/logout',{method:'POST'});location.href='/login'}
+
+function setConnection(state) {
+  const badge = $("statusBadge");
+  const text = $("connection");
+  badge.className = "status" +
+    (state === "OFFLINE" ? " is-offline" : state === "CONNECTING" ? " is-pending" : state === "PAUSED" ? " is-paused" : "");
+  text.textContent = state;
+}
+
+function renderSparkline(containerId, series, color) {
+  const el = $(containerId);
+  if (series.length < 2) {
+    el.innerHTML = `<span class="spark-wait">Tren 2 menit: sampel ${series.length}/24</span>`;
+    return;
+  }
+  const w = 220, h = 28, pad = 2;
+  const maxIdx = Math.max(1, series.length - 1);
+  const pts = series.map((val, idx) => {
+    const x = pad + (idx / maxIdx) * (w - pad * 2);
+    const y = h - pad - (Math.max(0, Math.min(100, val)) / 100) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const last = pts[pts.length - 1].split(",");
+  const areaPts = `${pad},${h} ${pts.join(" ")} ${last[0]},${h}`;
+  el.innerHTML = `
+    <svg class="spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="${areaPts}" fill="${color}" fill-opacity="0.14"></polygon>
+      <polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}"></circle>
+    </svg>
+  `;
+}
+
+async function loadStats() {
+  const btn = $("refreshBtn");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/stats", { cache: "no-store" });
+    if (!r.ok) throw Error("HTTP " + r.status);
+    const s = await r.json();
+
+    setConnection(pollingActive ? "ONLINE" : "PAUSED");
+
+    const authBadge = $("authBadge");
+    if (s.authEnabled) {
+      authBadge.textContent = "PIN: 5-DIGIT AKTIF";
+      authBadge.className = "pill-info is-protected";
+      $("logoutBtn").hidden = false;
+    } else {
+      authBadge.textContent = "MODE TERBUKA (TANPA PIN)";
+      authBadge.className = "pill-info is-open";
+      $("logoutBtn").hidden = true;
+    }
+
+    $("hostname").textContent = s.hostname;
+    $("platform").textContent = s.platform;
+    $("node").textContent = "Node " + s.node;
+    $("cpuModel").textContent = s.cpu.model;
+    if (Array.isArray(s.lanIps) && s.lanIps.length) {
+      $("lanIp").textContent = s.lanIps[0] + ":" + (location.port || 3000);
+      $("lanIpChip").hidden = false;
+    }
+
+    $("uptime").textContent = fmtTime(s.uptime);
+    $("coresHint").textContent = `${s.cpu.cores} cores`;
+    $("hostUptime").textContent = fmtTime(s.hostUptime);
+    $("processRam").textContent = fmtBytes(s.processMemory.rss);
+
+    const memPct = s.memory.percent || 0;
+    $("memory").textContent = fmtBytes(s.memory.used);
+    $("memPct").textContent = memPct + "%";
+    $("memoryHint").textContent = `${memPct}% dari ${fmtBytes(s.memory.total)}`;
+    setBar("memoryBar", "memory", memPct);
+    memHistory.push(memPct);
+    if (memHistory.length > 24) memHistory.shift();
+    renderSparkline("memSpark", memHistory, memPct >= 90 ? "#ff8b8b" : memPct >= 75 ? "#f59e0b" : "#10b981");
+
+    const cpuLoad = s.cpu.load || 0;
+    $("cpu").textContent = cpuLoad + "%";
+    $("cpuHint").textContent = `${s.cpu.cores} logical cores`;
+    setBar("cpuBar", "cpu", cpuLoad);
+    cpuHistory.push(cpuLoad);
+    if (cpuHistory.length > 24) cpuHistory.shift();
+    const cpuPeak = Math.max(...cpuHistory);
+    $("cpuPeak").textContent = "Max " + cpuPeak + "%";
+    renderSparkline("cpuSpark", cpuHistory, cpuLoad >= 90 ? "#ff8b8b" : cpuLoad >= 75 ? "#f59e0b" : "#10b981");
+
+    if (s.storage) {
+      const p = s.storage.total ? Math.round((s.storage.used / s.storage.total) * 100) : 0;
+      $("storage").textContent = fmtBytes(s.storage.used);
+      $("storagePct").textContent = p + "%";
+      $("storageHint").textContent = `${p}% dari ${fmtBytes(s.storage.total)}`;
+      $("storageFree").textContent = fmtBytes(s.storage.free);
+      setBar("storageBar", "storage", p);
+    } else {
+      $("storage").textContent = "N/A";
+      $("storagePct").textContent = "--";
+      $("storageHint").textContent = "Tidak tersedia di perangkat ini";
+      $("storageFree").textContent = "N/A";
+      setBar("storageBar", "storage", 0);
+    }
+
+    $("updated").textContent = "Sync " + new Date(s.time).toLocaleTimeString();
+  } catch (e) {
+    setConnection("OFFLINE");
+    $("updated").textContent = "Gagal terhubung (" + e.message + ")";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function startPolling() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (pollingActive) loadStats();
+  }, 5000);
+}
+
+function togglePolling() {
+  pollingActive = !pollingActive;
+  const btn = $("pollBtn");
+  btn.textContent = pollingActive ? "Jeda Live (5s)" : "Lanjutkan Live";
+  btn.setAttribute("aria-pressed", String(!pollingActive));
+  if (pollingActive) {
+    loadStats();
+  } else {
+    setConnection("PAUSED");
+  }
+}
+
+async function copySiteUrl(name, btn) {
+  const fullUrl = location.origin + "/sites/" + encodeURIComponent(name) + "/";
+  try {
+    await navigator.clipboard.writeText(fullUrl);
+    const old = btn.textContent;
+    btn.textContent = "URL Tersalin";
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  } catch {
+    $("uploadMsg").className = "status-msg is-err";
+    $("uploadMsg").textContent = "Gagal menyalin URL otomatis. Salin manual dari tombol Buka.";
+  }
+}
+
+async function deleteSite(name, rowBtn) {
+  rowBtn.disabled = true;
+  try {
+    const r = await fetch("/api/sites?name=" + encodeURIComponent(name), { method: "DELETE" });
+    if (r.ok) {
+      $("uploadMsg").className = "status-msg is-ok";
+      $("uploadMsg").textContent = `Website "${name}" dihapus.`;
+      loadSites();
+    } else {
+      $("uploadMsg").className = "status-msg is-err";
+      $("uploadMsg").textContent = await r.text();
+    }
+  } catch {
+    $("uploadMsg").className = "status-msg is-err";
+    $("uploadMsg").textContent = "Gagal menghapus website.";
+  } finally {
+    rowBtn.disabled = false;
+  }
+}
+
+async function loadSites() {
+  const box = $("sites");
+  const countEl = $("siteCount");
+  try {
+    const r = await fetch("/api/sites", { cache: "no-store" });
+    if (!r.ok) throw Error("HTTP " + r.status);
+    const raw = await r.json();
+    const items = raw.map(it => typeof it === "string" ? { name: it, files: null, bytes: null } : it);
+    countEl.textContent = `${items.length} situs aktif`;
+
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "sites-empty";
+      empty.textContent = "Belum ada website statis. Isi nama website lalu unggah file ZIP untuk menayangkan halaman pertama.";
+      box.replaceChildren(empty);
+      return;
+    }
+
+    box.replaceChildren(...items.map(site => {
+      const row = document.createElement("div");
+      row.className = "site-item";
+
+      const meta = document.createElement("div");
+      meta.className = "site-meta";
+      const label = document.createElement("span");
+      label.className = "site-name";
+      label.textContent = "/sites/" + site.name + "/";
+      meta.append(label);
+
+      if (site.files != null && site.bytes != null) {
+        const stats = document.createElement("span");
+        stats.className = "site-stats";
+        stats.textContent = `${site.files} file · ${fmtBytes(site.bytes)}`;
+        meta.append(stats);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "site-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-sm";
+      copyBtn.textContent = "Salin URL";
+      copyBtn.onclick = () => copySiteUrl(site.name, copyBtn);
+
+      const link = document.createElement("a");
+      link.className = "site-link";
+      link.href = "/sites/" + encodeURIComponent(site.name) + "/";
+      link.textContent = "Buka";
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-danger";
+      delBtn.textContent = "Hapus";
+      let confirmStep = false;
+      delBtn.onclick = () => {
+        if (!confirmStep) {
+          confirmStep = true;
+          delBtn.textContent = "Yakin hapus?";
+          setTimeout(() => {
+            if (confirmStep) {
+              confirmStep = false;
+              delBtn.textContent = "Hapus";
+            }
+          }, 3000);
+          return;
+        }
+        deleteSite(site.name, delBtn);
+      };
+
+      actions.append(copyBtn, link, delBtn);
+      row.append(meta, actions);
+      return row;
+    }));
+  } catch {
+    countEl.textContent = "Gagal memuat";
+    const err = document.createElement("div");
+    err.className = "sites-empty";
+    err.textContent = "Gagal memuat daftar website. Klik Refresh atau muat ulang halaman.";
+    box.replaceChildren(err);
+  }
+}
+
+function updateSelectedFile(file) {
+  const label = $("fileNameLabel");
+  const msg = $("uploadMsg");
+  if (!file) {
+    label.textContent = "Tarik file .zip ke sini atau klik untuk memilih";
+    label.classList.remove("has-file");
+    return true;
+  }
+  label.textContent = `${file.name} (${fmtBytes(file.size)})`;
+  label.classList.add("has-file");
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    msg.className = "status-msg is-err";
+    msg.textContent = "File harus berformat .zip.";
+    return false;
+  }
+  if (file.size > MAX_ZIP_BYTES) {
+    msg.className = "status-msg is-err";
+    msg.textContent = `Ukuran ZIP melebihi batas 25 MB (${fmtBytes(file.size)}).`;
+    return false;
+  }
+  msg.textContent = "";
+  return true;
+}
+
+$("siteZip").addEventListener("change", e => updateSelectedFile(e.target.files[0]));
+
+const dropZone = $("dropZone");
+["dragenter", "dragover"].forEach(ev => {
+  dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropZone.classList.add("is-dragover");
+  });
+});
+["dragleave", "drop"].forEach(ev => {
+  dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropZone.classList.remove("is-dragover");
+  });
+});
+dropZone.addEventListener("drop", e => {
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  $("siteZip").files = dt.files;
+  updateSelectedFile(file);
+});
+
+$("uploadForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const file = $("siteZip").files[0];
+  const msg = $("uploadMsg");
+  const btn = $("uploadBtn");
+  if (!file) {
+    msg.className = "status-msg is-err";
+    msg.textContent = "Pilih file ZIP terlebih dahulu.";
+    return;
+  }
+  if (!updateSelectedFile(file)) return;
+
+  btn.disabled = true;
+  msg.className = "status-msg";
+  msg.textContent = "Mengunggah dan mengekstrak paket ZIP...";
+  try {
+    const r = await fetch("/api/sites?name=" + encodeURIComponent($("siteName").value), {
+      method: "POST",
+      headers: { "Content-Type": "application/zip" },
+      body: file
+    });
+    if (r.ok) {
+      msg.className = "status-msg is-ok";
+      msg.textContent = "Website berhasil ditayangkan dan siap dibuka.";
+      e.target.reset();
+      updateSelectedFile(null);
+      loadSites();
+    } else {
+      msg.className = "status-msg is-err";
+      msg.textContent = await r.text();
+    }
+  } catch {
+    msg.className = "status-msg is-err";
+    msg.textContent = "Upload gagal. Periksa koneksi ke server lokal.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function logout() {
+  await fetch("/logout", { method: "POST" });
+  location.href = "/login";
+}
+
+loadStats();
 loadSites();
+startPolling();
 </script>
 </body>
 </html>
